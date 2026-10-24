@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import Logo from './components/Logo';
 import { BROWSER_MODELS } from './lib/providers';
+import LiveAsk from './components/LiveAsk';
 
 const GITHUB = 'https://github.com/adityamalviya04692/Project-Corpus';
 
@@ -77,7 +78,7 @@ export default function Landing() {
           </ul>
         </div>
         <motion.div initial={{ opacity: 0, y: 30, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 20, delay: 0.2 }}>
-          <DemoWindow />
+          <LiveAsk />
         </motion.div>
       </header>
 
@@ -93,12 +94,12 @@ export default function Landing() {
       </section>
 
       <section className="features">
-        {FEATURES.map((f, i) => (
-          <Reveal as="article" key={f.title} delay={(i % 3) * 0.07}>
+        {FEATURES.map((f) => (
+          <article key={f.title}>
             <span className="f-icon" aria-hidden="true">{f.icon}</span>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
-          </Reveal>
+          </article>
         ))}
       </section>
 
@@ -109,12 +110,12 @@ export default function Landing() {
           <p>Retrieval is evaluated against golden questions, every stage reports its timings, and tables get the checks a pipeline would run.</p>
         </Reveal>
         <div className="metric-grid">
-          {METRICS.map((m, i) => (
-            <Reveal key={m.v} delay={i * 0.06} className="metric">
+          {METRICS.map((m) => (
+            <div key={m.v} className="metric">
               <b>{m.k}</b>
               <span>{m.v}</span>
               <small>{m.s}</small>
-            </Reveal>
+            </div>
           ))}
         </div>
       </section>
@@ -126,13 +127,13 @@ export default function Landing() {
           <p>Every stage runs in your browser and reports what it did, in the pipeline panel next to the chat.</p>
         </Reveal>
         <ol className="steps">
-          {STEPS.map((s, i) => (
-            <Reveal as="li" key={s.n} delay={i * 0.05}>
+          {STEPS.map((s) => (
+            <li key={s.n}>
               <span className="step-n">{s.n}</span>
               <h3>{s.name}</h3>
               <code>{s.tech}</code>
               <p>{s.text}</p>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </section>
@@ -200,40 +201,6 @@ export default function Landing() {
         <span>Corpus · MIT licensed</span>
         <a href="https://adityamalviya04692.github.io/Portfolio/" target="_blank" rel="noreferrer">Built by Aditya Malviya ↗</a>
       </footer>
-    </div>
-  );
-}
-
-/* Animated product preview: a document question with citations, then a data question
-   answered with SQL and a chart. */
-function DemoWindow() {
-  return (
-    <div className="demo" aria-hidden="true">
-      <div className="demo-bar">
-        <i /><i /><i />
-        <span>corpus · 3 documents · 1 table</span>
-      </div>
-      <div className="demo-body">
-        <div className="demo-docs">
-          <span className="d-doc"><b>MD</b> design-v1.md</span>
-          <span className="d-doc"><b>MD</b> design-v2.md</span>
-          <span className="d-doc"><b>CSV</b> pipeline-runs.csv</span>
-        </div>
-        <div className="d-q">What changed between v1 and v2?</div>
-        <div className="d-a">
-          <p className="l1">v2 moved from nightly batch to <b>streaming</b> on Event Hubs and Databricks <i>1</i></p>
-          <p className="l2">Freshness went from <b>29 hours</b> to a <b>15-minute SLA</b> <i>2</i></p>
-        </div>
-        <div className="d-q q2">Failure rate by pipeline</div>
-        <div className="d-a d-sql">
-          <code>SELECT pipeline, round(100 * avg(status = 'failed')…</code>
-          <div className="d-bars">
-            {[78, 34, 22, 16, 9].map((h, i) => (
-              <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} />
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

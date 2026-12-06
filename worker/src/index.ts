@@ -17,18 +17,26 @@ export interface Env {
 const LIMIT = 20; // requests per visitor per hour (per Worker instance)
 const hits = new Map<string, { n: number; reset: number }>();
 
+const MAX_OUTPUT_TOKENS = 4096;
+
 const cors = (origin: string) => ({
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
+  Vary: 'Origin',
 });
+
+function isAllowedOrigin(origin: string, env: Env): boolean {
+  if (!origin) return false;
+  if (env.ALLOWED_ORIGIN && origin === env.ALLOWED_ORIGIN) return true;
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const origin = req.headers.get('Origin') ?? '';
-    const allowed = origin === env.ALLOWED_ORIGIN || origin.startsWith('http://localhost');
-    if (!allowed) return new Response('Forbidden', { status: 403 });
+    if (!isAllowedOrigin(origin, env)) return new Response('Forbidden', { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origin) });
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors(origin) });
 
@@ -42,15 +50,30 @@ export default {
         headers: { ...cors(origin), 'Content-Type': 'application/json' },
       });
 
-    const body = await req.text();
-    if (body.length > 60_000) return new Response('Request too large', { status: 413, headers: cors(origin) });
+    const rawBody = await req.text();
+    if (rawBody.length > 60_000) return new Response('Request too large', { status: 413, headers: cors(origin) });
+
+    let parsed: { contents?: unknown; generationConfig?: Record<string, unknown> };
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      return new Response('Invalid JSON body', { status: 400, headers: cors(origin) });
+    }
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.contents) || parsed.contents.length === 0) {
+      return new Response('Missing contents array', { status: 400, headers: cors(origin) });
+    }
+    const genCfg = parsed.generationConfig && typeof parsed.generationConfig === 'object' ? { ...parsed.generationConfig } : {};
+    if (typeof genCfg.maxOutputTokens !== 'number' || genCfg.maxOutputTokens > MAX_OUTPUT_TOKENS) {
+      genCfg.maxOutputTokens = MAX_OUTPUT_TOKENS;
+    }
+    const sanitizedBody = JSON.stringify({ ...parsed, generationConfig: genCfg });
 
     // The client sends a native Gemini/Gemma request body; we add the key and stream back.
     const model = env.MODEL || 'gemma-4-26b-a4b-it';
     const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body,
+      body: sanitizedBody,
     });
     return new Response(upstream.body, {
       status: upstream.status,

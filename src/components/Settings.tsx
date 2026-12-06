@@ -3,7 +3,7 @@ import { BROWSER_MODELS, PROVIDERS, browserModelLoaded, hasWebGPU, modelFor, typ
 
 type Load = { p: number; text: string; error?: string } | null;
 
-/* The model picker. Keys are kept in this browser only (localStorage). */
+/* The model picker. API keys stay in this tab's sessionStorage only. */
 export default function EngineDialog({
   open, settings, onChange, onClose, load, onLoadBrowser,
 }: {
@@ -114,7 +114,7 @@ export default function EngineDialog({
                     {p.keyUrl && <a href={p.keyUrl} target="_blank" rel="noreferrer">Get a free key ↗</a>}
                     {settings.keys[p.id] && <button className="link" onClick={() => set({ keys: { ...settings.keys, [p.id]: '' } })}>Forget key</button>}
                   </div>
-                  <small className="muted">Stored only in this browser. Requests go straight from your browser to {p.label}.</small>
+                  <small className="muted">Stored only for this browser tab session. Requests go straight from your browser to {p.label}.</small>
                 </div>
               )}
             </div>

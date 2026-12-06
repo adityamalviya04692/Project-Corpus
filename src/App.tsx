@@ -52,6 +52,7 @@ const INTENT_LABEL: Record<Intent, string> = { overview: 'Overview', compare: 'C
 const SAMPLES = ['lakehouse-design-v1.md', 'lakehouse-design-v2.md', 'incident-postmortem-2026-03.md', 'pipeline-runs.csv'];
 const EVAL_DOCS = SAMPLES.slice(0, 3);
 const SETTINGS_KEY = 'corpus-settings';
+const SESSION_KEYS_KEY = 'corpus-session-keys';
 // With a hosted proxy configured, new visitors get real answers straight away.
 const DEFAULT_SETTINGS: Settings = { provider: DEMO_URL ? 'demo' : 'instant', keys: {}, models: {}, baseUrl: '' };
 
@@ -64,7 +65,10 @@ const emptyStats = (size: number, overlap: number): PipelineStats => ({
 
 function loadSettings(): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+    const sessionKeys = JSON.parse(sessionStorage.getItem(SESSION_KEYS_KEY) ?? '{}');
+    const mergedKeys = { ...(saved.keys ?? {}), ...sessionKeys };
+    return { ...DEFAULT_SETTINGS, ...saved, keys: mergedKeys };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -104,7 +108,9 @@ export default function App({ autoSamples = false }: { autoSamples?: boolean }) 
 
   useEffect(() => {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      const { keys, ...prefs } = settings;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs));
+      sessionStorage.setItem(SESSION_KEYS_KEY, JSON.stringify(keys ?? {}));
     } catch {
       /* private mode */
     }

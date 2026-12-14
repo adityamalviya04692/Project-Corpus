@@ -480,7 +480,7 @@ const HeroLaptopShowcase: React.FC = () => {
           style={{ transform: LAPTOP_SCREEN_MATRIX }}
         >
           <video
-            src="/videos/corpus-hero-pipeline-loop.mp4?v=2"
+            src="./videos/corpus-hero-pipeline-loop.mp4?v=2"
             autoPlay
             loop
             muted

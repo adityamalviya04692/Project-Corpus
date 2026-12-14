@@ -2,31 +2,31 @@
 
 @font-face {
   font-family: "suisse";
-  src: url("./fonts/SuisseIntl.woff2") format("woff2");
+  src: url("./assets/fonts/SuisseIntl.woff2") format("woff2");
   font-display: swap;
   font-weight: 400;
 }
 @font-face {
   font-family: "lynoStan";
-  src: url("./fonts/LynoStan.otf") format("opentype");
+  src: url("./assets/fonts/LynoStan.otf") format("opentype");
   font-display: swap;
   font-weight: 400;
 }
 @font-face {
   font-family: "lynoWalt";
-  src: url("./fonts/LynoWalt.otf") format("opentype");
+  src: url("./assets/fonts/LynoWalt.otf") format("opentype");
   font-display: swap;
   font-weight: 400;
 }
 @font-face {
   font-family: "lynoUlys";
-  src: url("./fonts/LynoUlys.otf") format("opentype");
+  src: url("./assets/fonts/LynoUlys.otf") format("opentype");
   font-display: swap;
   font-weight: 400;
 }
 @font-face {
   font-family: "lynoJean";
-  src: url("./fonts/LynoJean.otf") format("opentype");
+  src: url("./assets/fonts/LynoJean.otf") format("opentype");
   font-display: swap;
   font-weight: 400;
 }
